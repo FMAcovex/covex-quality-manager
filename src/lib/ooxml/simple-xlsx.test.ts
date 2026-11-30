@@ -5,7 +5,7 @@ import { getZipEntryText, readZip } from "./zip";
 // Celdas que empiezan por «=», «+», «-», «@», tabulador o retorno: se guardan tal cual (sin apóstrofo visible) con
 // un estilo «quotePrefix», que obliga a Excel a tratarlas como texto aunque la persona edite la celda.
 describe("Excel simple: celdas que parecen fórmulas", () => {
-  const book = generateSimpleXlsx("Hoja", ["Persona", "Nota"], [["=Turno", "+1"], ["Ana", "-"], ["@x", "normal"]]);
+  const book = generateSimpleXlsx("Hoja", ["Persona", "Nota"], [["=Turno", "+1"], ["Ana", "-"], ["@x", "normal"], ["\tTab", "texto - con guion"]]);
   const entries = readZip(book);
   const sheet = getZipEntryText(entries, "xl/worksheets/sheet1.xml");
   const styles = getZipEntryText(entries, "xl/styles.xml");
@@ -15,9 +15,11 @@ describe("Excel simple: celdas que parecen fórmulas", () => {
     expect(sheet).not.toContain("'=Turno");
   });
   it("esas celdas llevan el estilo de texto con quotePrefix; las demás, el normal; la cabecera, el suyo", () => {
-    expect(styles).toMatch(/<cellXfs count="3">.*<xf [^>]*quotePrefix="1"/);
-    for (const ref of ["A2", "B2", "B3", "A4"]) expect(cellOf(ref)).toContain('s="2"');
-    for (const ref of ["A3", "B4"]) expect(cellOf(ref)).toContain('s="0"');
+    // El estilo 2, al que apuntan esas celdas, es el que lleva quotePrefix (y solo él).
+    const xfs = styles.match(/<cellXfs count="3">(.*?)<\/cellXfs>/)?.[1].match(/<xf [^>]*>/g) ?? [];
+    expect(xfs.map(xf => xf.includes('quotePrefix="1"'))).toEqual([false, false, true]);
+    for (const ref of ["A2", "B2", "B3", "A4", "A5"]) expect(cellOf(ref)).toContain('s="2"');
+    for (const ref of ["A3", "B4", "B5"]) expect(cellOf(ref)).toContain('s="0"');
     expect(cellOf("A1")).toContain('s="1"');
   });
 });
