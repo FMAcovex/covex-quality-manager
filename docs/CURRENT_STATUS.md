@@ -193,6 +193,13 @@ Sin objetivos, gráfico de control ni tasa de reclamaciones por volumen distribu
 - **Resultado** con las plantillas oficiales: los 24 anexos son correctos. Encontró un fallo, ya corregido: en el Anexo III de Devoluciones, la tabla de la justificación del plazo excepcional salía sin su texto.
 - **Procedimiento** en [ANNEX_VERIFICATION.md](ANNEX_VERIFICATION.md).
 
+**Excel sin apóstrofo visible y versiones de plantilla en un solo sitio (2026-11-30):**
+- **Excel:** el generador común de Excel (`src/lib/ooxml/simple-xlsx.ts`) guarda tal cual las celdas que empiezan por «=», «+», «-», «@», tabulador o retorno, con un estilo de texto (`quotePrefix`): Excel no las interpreta como fórmulas ni al editarlas, y ya no se ve el apóstrofo que añadían las exportaciones de PNT (biblioteca y lecturas pendientes). Lo usan también los Excel de Reclamaciones y Devoluciones, que hasta ahora no tenían esa protección.
+- **Versiones de plantilla por defecto:** las fichas (comprobación de TPL1) y los generadores de Controles de cambios, Reclamaciones y Devoluciones toman la versión por defecto de `src/lib/qms/annex-template-codes.ts` en lugar de repetir «03». La versión por defecto del Anexo IV de Reclamaciones pasa a ese módulo (se sigue exportando desde `complaints/documents/template-version.ts`).
+- **Metadatos de las descargas:** las rutas del Anexo III de Desviaciones, CAPA y Reclamaciones registran en el documento generado la versión de plantilla con la misma función que usa el generador. Antes, una versión guardada sin código de plantilla registraba la del expediente aunque se generase con la de por defecto.
+- **Fuera de alcance:** las versiones de los listados anuales y de los cargadores, y las ramas propias de una versión concreta («si es la 03…»), que no son versiones por defecto.
+- **Pruebas:** `simple-xlsx.test.ts` (valor tal cual, estilo `quotePrefix` en esas celdas y no en las demás); `annex-template-codes.test.ts` (Devoluciones y Anexo IV de Reclamaciones); las de lecturas pendientes ya no esperan el apóstrofo. Recorridos y pruebas de navegador de Reclamaciones, Devoluciones y OOS en verde.
+
 **Controles de cambios sin importación histórica (2026-11-30, D-142):** decisión de la persona responsable: los Controles de cambios 2025–2026 no se importan y se empezará de cero cuando la aplicación entre en uso. DATA1 deja de incluir ese importador. Solo documentación: sin cambios de código.
 
 **Descargas por versión solo con su plantilla instalada (2026-11-30, TPL2):**

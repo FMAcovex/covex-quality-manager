@@ -11,6 +11,7 @@ import {
   recordVersionTemplateId,
   versionLabel,
 } from "@/lib/qms/versioning";
+import { complaintAnnexIIITemplateCode } from "@/lib/qms/annex-template-codes";
 
 export const runtime="nodejs";
 const safe=(v:string)=>v.replace(/[^a-zA-Z0-9._-]+/g,"_");
@@ -45,7 +46,7 @@ async function GETAuthenticatedContent(request:Request,{params}:{params:Promise<
    generatedByText:(currentIdentity()?.principal.name ?? process.env.DEFAULT_ACTOR_NAME)||r.createdByText,
    metadata:{
     source:"download",
-    templateVersion:annexRecord.annexIIITemplateVersion?.versionCode??r.annexIIITemplateVersion?.versionCode??"03",
+    templateVersion:complaintAnnexIIITemplateCode(annexRecord),
     recordVersion:storedVersion?.sequenceNumber??null
    }
   }}, buffer);

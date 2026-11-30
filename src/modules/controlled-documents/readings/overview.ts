@@ -55,16 +55,15 @@ export function assignableCandidates<T extends { id: string; departmentId: strin
   return candidates.filter(candidate => canPresent(user, "PNT", "EDIT", { id: candidate.id, departmentIds: candidate.departmentId ? [candidate.departmentId] : [] }));
 }
 
-/** Excel del panel de pendientes: una fila por lectura, en el orden del panel; sin fórmulas (como la biblioteca). */
+/** Excel del panel de pendientes: una fila por lectura, en el orden del panel. El generador impide que una celda se lea como fórmula. */
 export type ExportRow = PendingRow & { department: string; assignedOn: string; assignedByText: string };
 const spanish = (value: string) => value.split("-").reverse().join("/");
-const cell = (value: string) => /^[=+\-@\t\r]/.test(value) ? "'" + value : value;
 export function pendingReadingsSheet(rows: ExportRow[], by: "person" | "pnt", today: string) {
   return {
     headers: ["Persona", "Persona externa", "PNT", "Título", "Departamento", "Revisión", "Pedida", "Pedida por", "Plazo", "Estado"],
     rows: groupPendingReadings(rows, by, today).flatMap(group => group.rows).map(row => [
       row.readerName, row.readerUserId ? "No" : "Sí", row.baseCode, row.title, row.department, row.revisionCode,
       spanish(row.assignedOn), row.assignedByText, spanish(row.dueDate), row.dueDate < today ? "Pendiente · vencida" : "Pendiente",
-    ].map(cell)),
+    ]),
   };
 }

@@ -62,6 +62,7 @@ import {
 import {contextFromExtraData} from "@/modules/returns/rules";
 import { DocumentType, QmsRecordType } from "@prisma/client";
 import { recordAnnexTemplate } from "@/modules/configuration/template-readiness";
+import { DEFAULT_RETURN_ANNEX_VERSION } from "@/lib/qms/annex-template-codes";
 import { TemplateMissingNote } from "@/components/template-missing-note";
 
 export const dynamic = "force-dynamic";
@@ -107,9 +108,9 @@ async function ReturnDetailPageAuthenticatedContent({
   const currentTechnicalVersion = r.qmsRecord.versions.at(-1) ?? null;
   // TPL1: plantilla que usará cada generación (como en las rutas); solo se ofrece si tiene su archivo instalado.
   const [annexIIITemplate, annexIVTemplate, annexVTemplate] = await Promise.all([
-    recordAnnexTemplate(QmsRecordType.RETURN, DocumentType.RETURN_ANNEX_III, r.annexIIITemplateVersion, "03"),
-    recordAnnexTemplate(QmsRecordType.RETURN, DocumentType.RETURN_ANNEX_IV, r.annexIVTemplateVersion, "03"),
-    recordAnnexTemplate(QmsRecordType.RETURN, DocumentType.RETURN_ANNEX_V, r.annexVTemplateVersion, "03"),
+    recordAnnexTemplate(QmsRecordType.RETURN, DocumentType.RETURN_ANNEX_III, r.annexIIITemplateVersion, DEFAULT_RETURN_ANNEX_VERSION),
+    recordAnnexTemplate(QmsRecordType.RETURN, DocumentType.RETURN_ANNEX_IV, r.annexIVTemplateVersion, DEFAULT_RETURN_ANNEX_VERSION),
+    recordAnnexTemplate(QmsRecordType.RETURN, DocumentType.RETURN_ANNEX_V, r.annexVTemplateVersion, DEFAULT_RETURN_ANNEX_VERSION),
   ]);
   const signedAnnexIII =
     currentTechnicalVersion?.documents.find(

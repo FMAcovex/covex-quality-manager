@@ -8,6 +8,7 @@ import { annexGeneratorXml } from "@/modules/configuration/annex-generator-views
 import { loadReturnPntTemplate } from "@/modules/returns/documents/templates";
 
 import {contextFromExtraData} from "../rules";
+import { returnAnnexTemplateCode } from "@/lib/qms/annex-template-codes";
 
 type Product={otherProductType?:string|null;id:string;productType:string;productNameCode:string;format:string|null;lot:string|null;expiryReanalysis:string|null;quantity:string|null;unit:string|null;netWeight:string|null;grossWeight:string|null;receptionObservations:string|null;receivedBy:string|null;receivedByDate:Date|null;verifiedBy:string|null;verifiedByDate:Date|null};
 type Followup={followupDate:Date;comment:string;nextFollowupDate:Date|null;evidenceReference:string|null};
@@ -45,7 +46,7 @@ function forcePortraitSections(xml:string){
 }
 
 export async function generateReturnAnnexIII(r:ReturnDocumentRecord){
- const version=r.annexIIITemplateVersion?.versionCode??"03";
+ const version=returnAnnexTemplateCode(r,"III");
  const entries=readZip(await loadReturnPntTemplate(version,DocumentType.RETURN_ANNEX_III));
  let xml=getZipEntryText(entries,"word/document.xml");
  xml=annexGeneratorXml(DocumentType.RETURN_ANNEX_III,version,xml);
@@ -68,7 +69,7 @@ export async function generateReturnAnnexIII(r:ReturnDocumentRecord){
 }
 
 export async function generateReturnAnnexIV(r:ReturnDocumentRecord,product:Product){
- const version=r.annexIVTemplateVersion?.versionCode??"03";
+ const version=returnAnnexTemplateCode(r,"IV");
  const entries=readZip(await loadReturnPntTemplate(version,DocumentType.RETURN_ANNEX_IV));
  let xml=getZipEntryText(entries,"word/document.xml");
  xml=annexGeneratorXml(DocumentType.RETURN_ANNEX_IV,version,xml);
@@ -83,7 +84,7 @@ export async function generateReturnAnnexIV(r:ReturnDocumentRecord,product:Produ
 }
 
 export async function generateReturnAnnexV(r:ReturnDocumentRecord){
- const version=r.annexVTemplateVersion?.versionCode??"03";
+ const version=returnAnnexTemplateCode(r,"V");
  const entries=readZip(await loadReturnPntTemplate(version,DocumentType.RETURN_ANNEX_V));
  let xml=getZipEntryText(entries,"word/document.xml");
  xml=annexGeneratorXml(DocumentType.RETURN_ANNEX_V,version,xml);

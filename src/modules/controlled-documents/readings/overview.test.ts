@@ -71,16 +71,16 @@ describe("Excel del panel de pendientes", () => {
     row({ id: "2", readerName: "=Turno", readerUserId: null, title: "+Limpieza", dueDate: "2026-12-10" }),
     row({ id: "3", readerName: "Ana", documentId: "d2", baseCode: "GC-00/002" }),
   ].map(r => ({ ...r, ...base }));
-  it("una fila por lectura, en el orden del panel, con fechas en formato español y el estado; sin fórmulas", () => {
+  it("una fila por lectura, en el orden del panel, con fechas en formato español y el estado; los valores, tal cual (el generador los protege)", () => {
     const sheet = pendingReadingsSheet(rows, "person", "2026-11-26");
     expect(sheet.headers).toEqual(["Persona", "Persona externa", "PNT", "Título", "Departamento", "Revisión", "Pedida", "Pedida por", "Plazo", "Estado"]);
     expect(sheet.rows).toEqual([
-      ["'=Turno", "Sí", "GC-00/001", "'+Limpieza", "GC-00", "00", "20/11/2026", "Garantía de Calidad (ficticio)", "10/12/2026", "Pendiente"],
+      ["=Turno", "Sí", "GC-00/001", "+Limpieza", "GC-00", "00", "20/11/2026", "Garantía de Calidad (ficticio)", "10/12/2026", "Pendiente"],
       ["Ana", "No", "GC-00/002", "Limpieza", "GC-00", "00", "20/11/2026", "Garantía de Calidad (ficticio)", "01/12/2026", "Pendiente"],
       ["Bea", "No", "GC-00/001", "Limpieza", "GC-00", "00", "20/11/2026", "Garantía de Calidad (ficticio)", "25/11/2026", "Pendiente · vencida"],
     ]);
   });
   it("agrupado por PNT, ordena por código y, dentro, por persona", () => {
-    expect(pendingReadingsSheet(rows, "pnt", "2026-11-26").rows.map(r => [r[2], r[0]])).toEqual([["GC-00/001", "'=Turno"], ["GC-00/001", "Bea"], ["GC-00/002", "Ana"]]);
+    expect(pendingReadingsSheet(rows, "pnt", "2026-11-26").rows.map(r => [r[2], r[0]])).toEqual([["GC-00/001", "=Turno"], ["GC-00/001", "Bea"], ["GC-00/002", "Ana"]]);
   });
 });

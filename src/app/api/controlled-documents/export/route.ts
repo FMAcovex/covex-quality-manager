@@ -19,7 +19,7 @@ async function GETAuthenticatedContent(request: Request) {
    revision ? documentStateLabel(revision.status) : "",
    dates?.effectiveFrom || "", dates?.reviewDueAt || "",
    revision ? verificationLabels[revision.verificationStatus] : "",
-  ].map(value => /^[=+\-@\t\r]/.test(value) ? "'" + value : value);
+  ];
  });
  const output = generateSimpleXlsx("PNT filtrados", [
   "Código","Título","Código departamento","Departamento","Estado maestro","Revisión",

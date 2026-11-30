@@ -13,6 +13,7 @@ import {
   recordVersionTemplateId,
   versionLabel,
 } from "@/lib/qms/versioning";
+import { capaAnnexIIITemplateCode } from "@/lib/qms/annex-template-codes";
 
 export const runtime = "nodejs";
 
@@ -75,10 +76,8 @@ async function GETAuthenticatedContent(request: Request, context: { params: Prom
         generatedByText: (currentIdentity()?.principal.name ?? process.env.DEFAULT_ACTOR_NAME) || capa.createdByText,
         metadata: {
           source: "download",
-          templateVersion:
-            annexRecord.annexIIITemplateVersion?.versionCode ??
-            capa.annexIIITemplateVersion?.versionCode ??
-            "05",
+          // La plantilla con la que se ha generado: la misma función que usa el generador.
+          templateVersion: capaAnnexIIITemplateCode(annexRecord),
           followupVersion: storedVersion?.sequenceNumber ?? null,
           recordVersion: storedVersion?.sequenceNumber ?? null,
         },
