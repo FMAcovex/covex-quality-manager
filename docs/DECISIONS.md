@@ -1760,3 +1760,11 @@ Cuarta y última entrega de R6 (D-134 a D-136), con las respuestas del responsab
 - **Excel del panel de pendientes (2026-11-30):** «Descargar .xlsx» en la pestaña «Pendientes», con los mismos filtros y el mismo orden que la página, pero con todas las lecturas pendientes que cumplen los filtros (la página muestra como máximo 1000): persona, si es externa, PNT, título, departamento, revisión, fecha y autor de la petición, plazo y estado (vencida o no). Exige el permiso de exportar PNT, como el Excel de la biblioteca, y admite hasta 10 000 lecturas; con más, el panel pide acotar en lugar de ofrecer el botón. Las celdas que empiezan por «=», «+», «-» o «@» llevan un apóstrofo delante, como en el Excel de la biblioteca, para que no se interpreten como fórmulas. La descarga no deja registro, igual que la de la biblioteca.
 - **Confirmado por la persona responsable (2026-11-30):** plazo por defecto de 15 días naturales, editable en cada petición; «Asignadas a mí» de la biblioteca incluye los PNT con una lectura pendiente de la persona; la fecha de lectura puede ser anterior a hoy (la del procedimiento firmado) pero no futura; el panel de pendientes se exporta a Excel.
 - **Fuera de esta decisión:** avisos por correo y flujos de circulación.
+
+## D-142 — Controles de cambios: sin importación histórica; se empieza de cero (2026-11-30)
+
+- **Decisión de la persona responsable:** los Controles de cambios anteriores (2025–2026) no se importan a la aplicación. Cuando la aplicación entre en uso, los Controles de cambios se registran desde cero en ella.
+- **Consecuencias:**
+  - No se desarrolla el importador histórico de Controles de cambios que quedaba pendiente en DATA1 (el de la PR #11 usaba el modelo antiguo y no se trasladó).
+  - Los Controles de cambios anteriores siguen en sus registros de origen, fuera de la aplicación. Cómo se consultan o se relacionan con los nuevos lo decide el PNT vigente, no esta decisión.
+- **Sin cambio:** los importadores históricos de Desviaciones y CAPA, y la carga controlada de PNT, siguen como estaban en DATA1.
