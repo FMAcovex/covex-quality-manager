@@ -104,3 +104,25 @@ describe("versionAnnexReadiness", () => {
     expect([0, 1, 2].map(n => ready.get(n)?.III)).toEqual([false, true, false]);
   });
 });
+
+describe("versionAnnexReadiness en varios anexos", () => {
+  it("Reclamaciones: el Anexo IV sin plantilla propia usa el código del Anexo III", async () => {
+    const { versionAnnexReadiness } = await import("./template-readiness");
+    rows.set("c3", { id: "c3", module: "COMPLAINT", documentType: "COMPLAINT_ANNEX_III", versionCode: "04", ...installed });
+    rows.set("c4", { id: "c4", module: "COMPLAINT", documentType: "COMPLAINT_ANNEX_IV", versionCode: "04", ...installed });
+    const ready = await versionAnnexReadiness("COMPLAINT", [{ sequenceNumber: 0, snapshot: { complaint: { annexIIITemplateVersionCode: "04" } } }],
+      [{ annex: "III", documentType: "COMPLAINT_ANNEX_III" }, { annex: "IV", documentType: "COMPLAINT_ANNEX_IV" }]);
+    expect(ready.get(0)).toEqual({ III: true, IV: true });
+  });
+  it("Controles de cambios: cada anexo con su plantilla; un código vacío en la instantánea es la versión por defecto, como en la ruta", async () => {
+    const { versionAnnexReadiness } = await import("./template-readiness");
+    rows.set("cc3", { id: "cc3", module: "CHANGE_CONTROL", documentType: "CHANGE_ANNEX_III", versionCode: "03", ...installed });
+    rows.set("cc5", { id: "cc5", module: "CHANGE_CONTROL", documentType: "CHANGE_ANNEX_V", versionCode: "02", ...registeredOnly });
+    const ready = await versionAnnexReadiness("CHANGE_CONTROL", [
+      { sequenceNumber: 1, snapshot: { changeControl: { annexVTemplateVersionCode: "02" } } },
+      { sequenceNumber: 2, snapshot: { changeControl: { annexIIITemplateVersionCode: "" } } },
+    ], [{ annex: "III", documentType: "CHANGE_ANNEX_III" }, { annex: "IV", documentType: "CHANGE_ANNEX_IV" }, { annex: "V", documentType: "CHANGE_ANNEX_V" }]);
+    expect(ready.get(1)).toEqual({ III: true, IV: false, V: false });
+    expect(ready.get(2)?.III).toBe(true);
+  });
+});

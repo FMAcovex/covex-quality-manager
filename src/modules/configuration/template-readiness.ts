@@ -120,10 +120,8 @@ export async function versionAnnexReadiness(
 ) {
   const codes = versions.map(version => ({ sequenceNumber: version.sequenceNumber, codes: versionTemplateCodes(module, version.snapshot) }));
   const result = new Map<number, Partial<Record<"III" | "IV" | "V", boolean>>>(versions.map(version => [version.sequenceNumber, {}]));
-  for (const { annex, documentType } of annexes) {
-    const ready = await installedTemplateCodes(module, documentType, codes.map(item => item.codes[annex]).filter(Boolean));
-    for (const item of codes) result.get(item.sequenceNumber)![annex] = ready.has(item.codes[annex]);
-  }
+  const ready = await Promise.all(annexes.map(({ annex, documentType }) => installedTemplateCodes(module, documentType, codes.map(item => item.codes[annex]).filter(Boolean))));
+  annexes.forEach(({ annex }, index) => { for (const item of codes) result.get(item.sequenceNumber)![annex] = ready[index].has(item.codes[annex]); });
   return result;
 }
 

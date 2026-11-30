@@ -531,7 +531,7 @@ async function CapaDetailPageAuthenticatedContent({
                           <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/capa/${id}/annex-iii?version=${item.sequenceNumber}`}>
                             Descargar Anexo III · {followupLabel(item.sequenceNumber)}
                           </a></PermissionGate>
-                        ) : <TemplateMissingNote annex={`Anexo III · ${followupLabel(item.sequenceNumber)}`} />}
+                        ) : <TemplateMissingNote annex={`Anexo III · ${followupLabel(item.sequenceNumber)}`} permission={["GENERATE_DOCUMENT","DOWNLOAD"]} />}
                         {signedDocument ? (
                           <PermissionGate permission="DOWNLOAD"><a
                             className="button small"

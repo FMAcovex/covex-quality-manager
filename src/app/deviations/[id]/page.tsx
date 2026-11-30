@@ -702,7 +702,7 @@ async function DeviationDetailPageAuthenticatedContent({
                           <div className="document-actions">
                             {versionReady.get(item.sequenceNumber)?.III ? <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/deviations/${id}/annex-iii?version=${item.sequenceNumber}`}>
                               Descargar Anexo III {versionLabel(item.sequenceNumber)}
-                            </a></PermissionGate> : <TemplateMissingNote annex={`Anexo III ${versionLabel(item.sequenceNumber)}`} />}
+                            </a></PermissionGate> : <TemplateMissingNote annex={`Anexo III ${versionLabel(item.sequenceNumber)}`} permission={["GENERATE_DOCUMENT","DOWNLOAD"]} />}
                             {signedDocument ? (
                               <PermissionGate permission="DOWNLOAD"><a
                                 className="button small"

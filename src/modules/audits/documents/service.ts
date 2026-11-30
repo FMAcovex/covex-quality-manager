@@ -108,16 +108,14 @@ async function auditVersionReadiness(versions: Array<{ id: string; snapshot: Pri
   const ids = [...new Set([...pinned.values()].flat().map(t => t.id))];
   const [stored, installed] = await Promise.all([
     versions.length ? prisma.generatedDocument.findMany({ where: { recordVersionId: { in: versions.map(v => v.id) }, fileData: { not: null } }, select: { recordVersionId: true, documentType: true, mimeType: true } }) : [],
-    ids.length ? prisma.templateVersion.findMany({ where: { id: { in: ids }, module: "AUDIT", ...installedTemplateFilter }, select: { id: true, documentType: true } }) : [],
+    ids.length ? prisma.templateVersion.findMany({ where: { id: { in: ids }, module: "AUDIT", ...installedTemplateFilter }, select: { id: true, documentType: true, checksum: true } }) : [],
   ]);
-  const installedType = new Map(installed.map(t => [t.id, t.documentType as string]));
+  const installedById = new Map(installed.map(t => [t.id, { documentType: t.documentType as string, checksum: t.checksum }]));
   const result: Record<string, Record<string, boolean>> = {};
   for (const v of versions) {
     const storedTypes = new Set(stored.filter(d => d.recordVersionId === v.id && d.mimeType === auditVersionMime(d.documentType)).map(d => d.documentType as string));
     const templates = pinned.get(v.id) ?? [];
-    // Una plantilla fijada cuenta si está instalada y es del mismo tipo (la ruta lo exige).
-    const ready = new Set(templates.filter(t => installedType.get(t.id) === t.documentType).map(t => t.id));
-    result[v.id] = Object.fromEntries((["AUDIT_INTERNAL_REPORT", "AUDIT_EXTERNAL_REPORT", "AUDIT_EXTERNAL_PLAN"] as DocumentType[]).map(type => [type, auditVersionDocumentReady(type, { templates, storedTypes }, ready)]));
+    result[v.id] = Object.fromEntries((["AUDIT_INTERNAL_REPORT", "AUDIT_EXTERNAL_REPORT", "AUDIT_EXTERNAL_PLAN"] as DocumentType[]).map(type => [type, auditVersionDocumentReady(type, { templates, storedTypes }, installedById)]));
   }
   return result;
 }
