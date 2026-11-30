@@ -1767,6 +1767,4 @@ Cuarta y última entrega de R6 (D-134 a D-136), con las respuestas del responsab
 - **Consecuencias:**
   - No se desarrolla el importador histórico de Controles de cambios que quedaba pendiente en DATA1 (el de la PR #11 usaba el modelo antiguo y no se trasladó).
   - Los Controles de cambios anteriores siguen en sus registros de origen, fuera de la aplicación. Cómo se consultan o se relacionan con los nuevos lo decide el PNT vigente, no esta decisión.
-  - La numeración de los Controles de cambios nuevos sigue las reglas de codificación ya implementadas; esta decisión no la cambia.
 - **Sin cambio:** los importadores históricos de Desviaciones y CAPA, y la carga controlada de PNT, siguen como estaban en DATA1.
-

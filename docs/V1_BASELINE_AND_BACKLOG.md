@@ -87,7 +87,7 @@ A la fecha de corte hay ocho PR abiertas antiguas: **#11, #16, #17, #19, #20, #2
 
 | PR | Resultado | Sustituida por |
 | --- | --- | --- |
-| #11 (Controles de cambios) | Cerrada. Lo único no trasladado es la importación histórica 2025–2026, anotada en DATA1 | #12, #94–#97, #146, #173 |
+| #11 (Controles de cambios) | Cerrada. La importación histórica 2025–2026 no se traslada: se empieza de cero (D-142) | #12, #94–#97, #146, #173 |
 | #16 y #17 (Hito 10.1) | Cerradas. La vinculación libre `RELATED_TO` y las relaciones de Control de Cambios se rechazaron (D-018, D-047, D-083) | #18, #22, #23, #28–#31, #33–#36, #66 |
 | #76 (plan de revisión) | Cerrada | Roadmap vigente; R1–R4, #126, #128–#130 |
 | #112 (PNT P3C-2) | Cerrada; nada exclusivo | #113, #115, #120 |
