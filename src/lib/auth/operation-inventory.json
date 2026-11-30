@@ -1552,6 +1552,13 @@
       "public": false
     },
     {
+      "file": "src/app/api/controlled-documents/readings/export/route.ts",
+      "method": "GET",
+      "module": "PNT",
+      "permission": "EXPORT",
+      "public": false
+    },
+    {
       "file": "src/app/api/controlled-documents/import-batches/[id]/route.ts",
       "method": "GET",
       "module": "PNT",
