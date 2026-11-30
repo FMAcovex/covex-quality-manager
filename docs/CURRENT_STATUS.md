@@ -193,6 +193,11 @@ Sin objetivos, gráfico de control ni tasa de reclamaciones por volumen distribu
 - **Resultado** con las plantillas oficiales: los 24 anexos son correctos. Encontró un fallo, ya corregido: en el Anexo III de Devoluciones, la tabla de la justificación del plazo excepcional salía sin su texto.
 - **Procedimiento** en [ANNEX_VERIFICATION.md](ANNEX_VERIFICATION.md).
 
+**Lecturas de PNT: Excel del panel de pendientes (2026-11-30, D-141):**
+- **Qué cambia:** «Descargar .xlsx» en «Lecturas de PNT» → «Pendientes» (`/api/controlled-documents/readings/export`, permiso de exportar PNT). Una fila por lectura, con los filtros y el orden de la página; hasta 10 000 lecturas (con más, pide acotar); celdas sin fórmulas.
+- **Confirmado:** plazo por defecto de 15 días, «Asignadas a mí» con las lecturas pendientes y fecha de lectura anterior a hoy pero no futura.
+- **Pruebas:** `pendingReadingsSheet` (orden, fechas en formato español, estado, celdas sin fórmulas; `overview.test.ts`) y el recorrido PNT, que descarga el Excel del panel y comprueba su contenido.
+
 **Lecturas de PNT, entrega 3 (2026-11-26, LEC3, D-141):**
 - **Demo:** `scripts/demo/seed-examples.ts` añade lecturas ficticias:
   - PM-10/010 (rev. 03): una leída por la persona, una confirmada por Garantía de Calidad y dos pendientes, una vencida;

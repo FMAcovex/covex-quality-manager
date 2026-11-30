@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { administrativeToday } from "@/lib/qms/administrative-date";
 import { pendingPntReading } from "@/lib/qms/assigned";
 import { READABLE_REVISION_STATUSES, effectiveReadingState, readerKey, readingCounts } from "./domain";
 import type { OverviewFilters } from "./overview";
@@ -45,7 +46,10 @@ export type DocumentReading = Awaited<ReturnType<typeof getDocumentReadings>>["r
 export const OVERVIEW_ROW_LIMIT = 1000;
 
 /** Entrega 2: lecturas pendientes de todos los PNT, con los filtros del panel. */
-export async function pendingReadingsOverview(filters: Pick<OverviewFilters, "person" | "q" | "department" | "overdue">, today: string) {
+/** Tope del Excel del panel: con más, se pide acotar con los filtros. */
+export const EXPORT_ROW_LIMIT = 10000;
+
+export async function pendingReadingsOverview(filters: Pick<OverviewFilters, "person" | "q" | "department" | "overdue">, today: string, limit = OVERVIEW_ROW_LIMIT) {
   const base = pendingPntReading(undefined);
   const person = filters.person.startsWith("user:") ? { readerUserId: filters.person.slice(5) }
     : filters.person.startsWith("external:") ? { readerUserId: null, readerName: { equals: filters.person.slice(9), mode: "insensitive" as const } } : {};
@@ -60,8 +64,8 @@ export async function pendingReadingsOverview(filters: Pick<OverviewFilters, "pe
   };
   const [rows, total, overdue, readers, documents, people] = await Promise.all([
     prisma.controlledReadingAssignment.findMany({
-      where, take: OVERVIEW_ROW_LIMIT, orderBy: [{ dueDate: "asc" }, { id: "asc" }],
-      select: { id: true, documentId: true, readerUserId: true, readerName: true, dueDate: true, assignedAt: true, assignedByText: true, document: { select: { baseCode: true, title: true } }, revision: { select: { revisionCode: true } } },
+      where, take: limit, orderBy: [{ dueDate: "asc" }, { id: "asc" }],
+      select: { id: true, documentId: true, readerUserId: true, readerName: true, dueDate: true, assignedAt: true, assignedByText: true, document: { select: { baseCode: true, title: true, departmentCodeSnapshot: true } }, revision: { select: { revisionCode: true } } },
     }),
     prisma.controlledReadingAssignment.count({ where }),
     prisma.controlledReadingAssignment.count({ where: { ...where, dueDate: { lt: new Date(`${today}T00:00:00Z`) } } }),
@@ -78,6 +82,7 @@ export async function pendingReadingsOverview(filters: Pick<OverviewFilters, "pe
     rows: rows.map(row => ({
       id: row.id, documentId: row.documentId, baseCode: row.document.baseCode ?? "Sin código", title: row.document.title ?? "", revisionCode: row.revision.revisionCode,
       readerUserId: row.readerUserId, readerName: row.readerName, dueDate: row.dueDate.toISOString().slice(0, 10), assignedAt: row.assignedAt, assignedByText: row.assignedByText,
+      department: row.document.departmentCodeSnapshot ?? "", assignedOn: administrativeToday(row.assignedAt),
     })),
   };
 }

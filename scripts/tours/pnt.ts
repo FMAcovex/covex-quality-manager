@@ -222,6 +222,10 @@ async function main() {
       await group.filter({ hasText: "2 pendientes" }).waitFor();
       await tour.caption(`<b>${baseCode}</b> en el panel de lecturas pendientes, con 2 personas`);
       await tour.pause(1500);
+      // El Excel del panel lleva las mismas lecturas, con los mismos filtros.
+      const sheet = await tour.download(page.locator("main a", { hasText: "Descargar .xlsx" }).first());
+      const cells = ooxmlText(sheet.bytes, /^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/);
+      for (const value of [baseCode, session.name!, "Turno de noche (ficticio)", "Persona externa"]) assert.ok(cells.includes(value), `el Excel de pendientes contiene «${value}»`);
       await tour.click(group.locator("tr", { has: page.locator("td:first-child", { hasText: session.name! }) }).getByRole("button", { name: "Marcar como leído" }));
       await waitForSaved(async () => (await pending()) === 1 || null, "la lectura propia desde el panel");
       await tour.click(page.locator(".reading-group tr", { hasText: "Turno de noche" }).getByRole("button", { name: "Confirmar lectura" }));

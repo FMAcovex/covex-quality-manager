@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/auth/context";
-import { assignableCandidates, canAssignSomeReading, groupPendingReadings, parseOverviewFilters } from "./overview";
+import { assignableCandidates, canAssignSomeReading, groupPendingReadings, parseOverviewFilters, pendingReadingsSheet } from "./overview";
 
 // D-141, entrega 2: panel de lecturas pendientes de todos los PNT.
 const row = (over: Partial<Parameters<typeof groupPendingReadings>[0][number]>) => ({
@@ -61,5 +61,26 @@ describe("quién puede asignar lecturas y en qué PNT (revisión independiente, 
     const reader = principal([{ module: "PNT", permission: "DOWNLOAD", scope: "ALL" }], ["X"]);
     expect(canAssignSomeReading(reader)).toBe(false);
     expect(assignableCandidates(reader, candidates)).toEqual([]);
+  });
+});
+
+describe("Excel del panel de pendientes", () => {
+  const base = { department: "GC-00", assignedOn: "2026-11-20", assignedByText: "Garantía de Calidad (ficticio)" };
+  const rows = [
+    row({ id: "1", readerName: "Bea", readerUserId: "u2", dueDate: "2026-11-25" }),
+    row({ id: "2", readerName: "=Turno", readerUserId: null, title: "+Limpieza", dueDate: "2026-12-10" }),
+    row({ id: "3", readerName: "Ana", documentId: "d2", baseCode: "GC-00/002" }),
+  ].map(r => ({ ...r, ...base }));
+  it("una fila por lectura, en el orden del panel, con fechas en formato español y el estado; sin fórmulas", () => {
+    const sheet = pendingReadingsSheet(rows, "person", "2026-11-26");
+    expect(sheet.headers).toEqual(["Persona", "Persona externa", "PNT", "Título", "Departamento", "Revisión", "Pedida", "Pedida por", "Plazo", "Estado"]);
+    expect(sheet.rows).toEqual([
+      ["'=Turno", "Sí", "GC-00/001", "'+Limpieza", "GC-00", "00", "20/11/2026", "Garantía de Calidad (ficticio)", "10/12/2026", "Pendiente"],
+      ["Ana", "No", "GC-00/002", "Limpieza", "GC-00", "00", "20/11/2026", "Garantía de Calidad (ficticio)", "01/12/2026", "Pendiente"],
+      ["Bea", "No", "GC-00/001", "Limpieza", "GC-00", "00", "20/11/2026", "Garantía de Calidad (ficticio)", "25/11/2026", "Pendiente · vencida"],
+    ]);
+  });
+  it("agrupado por PNT, ordena por código y, dentro, por persona", () => {
+    expect(pendingReadingsSheet(rows, "pnt", "2026-11-26").rows.map(r => [r[2], r[0]])).toEqual([["GC-00/001", "'=Turno"], ["GC-00/001", "Bea"], ["GC-00/002", "Ana"]]);
   });
 });

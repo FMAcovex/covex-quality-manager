@@ -3136,6 +3136,8 @@ td[data-column-key="code"] > a strong, .sticky-code > a strong { font-weight: in
 .pnt-readings-overview .reading-group h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 1.05rem; margin: 0 0 8px; }
 .pnt-readings-overview .reading-group h2 small { font-weight: 400; }
 .pnt-readings-overview form.pnt-filters { display: block; }
+.pnt-readings-overview .reading-export { display: flex; justify-content: flex-end; margin: 12px 0 0; }
+.pnt-readings-overview .reading-export .button { width: auto; }
 .pnt-readings-overview .reading-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
 .pnt-readings-overview .reading-filters .field { margin: 0; }
 .pnt-readings-overview .reading-filters .check-option { display: flex; gap: 8px; align-items: center; min-height: 42px; font-size: var(--font-sm); }

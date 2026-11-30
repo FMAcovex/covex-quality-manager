@@ -89,6 +89,7 @@ async function Pending({ filters, today, me, departments }: { filters: OverviewF
         </div>
       </form>
     </section>
+    {total ? <div className="reading-export"><PermissionGate permission="EXPORT" module="PNT"><a className="button" href={`/api/controlled-documents/readings/export${href(filters, { view: "pending" }).replace("/controlled-documents/readings", "")}`}>Descargar .xlsx</a></PermissionGate></div> : null}
     {total > rows.length ? <p className="form-feedback" role="status">Se muestran las {OVERVIEW_ROW_LIMIT} con el plazo más próximo de {total}; acota con los filtros.</p> : null}
     {!groups.length ? <div className="empty-panel">{filtered ? "Ninguna lectura pendiente con estos filtros." : "No hay lecturas pendientes."}</div> : null}
     {groups.map(group => <section key={group.key} className="card pnt-readings-panel reading-group" data-reading-group={group.label}>
