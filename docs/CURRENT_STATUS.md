@@ -194,9 +194,10 @@ Sin objetivos, gráfico de control ni tasa de reclamaciones por volumen distribu
 - **Procedimiento** en [ANNEX_VERIFICATION.md](ANNEX_VERIFICATION.md).
 
 **Lecturas de PNT: Excel del panel de pendientes (2026-11-30, D-141):**
-- **Qué cambia:** «Descargar .xlsx» en «Lecturas de PNT» → «Pendientes» (`/api/controlled-documents/readings/export`, permiso de exportar PNT). Una fila por lectura, con los filtros y el orden de la página; hasta 10 000 lecturas (con más, pide acotar); celdas sin fórmulas.
+- **Qué cambia:** «Descargar .xlsx» en «Lecturas de PNT» → «Pendientes» (`/api/controlled-documents/readings/export`, permiso de exportar PNT). Una fila por lectura, con los filtros y el orden de la página pero con todas las que los cumplen (la página muestra hasta 1000); hasta 10 000 lecturas (con más, el panel pide acotar en vez de ofrecer el botón); celdas sin fórmulas.
 - **Confirmado:** plazo por defecto de 15 días, «Asignadas a mí» con las lecturas pendientes y fecha de lectura anterior a hoy pero no futura.
-- **Pruebas:** `pendingReadingsSheet` (orden, fechas en formato español, estado, celdas sin fórmulas; `overview.test.ts`) y el recorrido PNT, que descarga el Excel del panel y comprueba su contenido.
+- **Pruebas:** `pendingReadingsSheet` (orden, fechas en formato español, estado, celdas sin fórmulas; `overview.test.ts`) y el recorrido PNT, que comprueba que el enlace lleva el filtro del PNT, descarga el Excel y comprueba su contenido (incluida la persona externa marcada como tal).
+- **Revisión independiente:** sin hallazgos críticos ni importantes. Menores corregidos: con más de 10 000 lecturas el panel avisa en vez de enlazar a un error; el límite se detecta con una fila de más (sin falso error por concurrencia); el Excel no lanza las consultas de contadores; con parámetros repetidos cuenta el primero, como la página; comprobación del recorrido reforzada. Anotados sin cambio: el apóstrofo delante de un valor que empieza por «=», «+», «-» o «@» se ve en la celda (igual que en el Excel de la biblioteca; cambiarlo afecta a las dos exportaciones); la ruta no tiene prueba propia (sí la función que arma la hoja y el recorrido); la descarga no deja registro, igual que la de la biblioteca.
 
 **Lecturas de PNT, entrega 3 (2026-11-26, LEC3, D-141):**
 - **Demo:** `scripts/demo/seed-examples.ts` añade lecturas ficticias:

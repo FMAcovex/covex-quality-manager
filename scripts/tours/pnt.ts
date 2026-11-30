@@ -223,9 +223,12 @@ async function main() {
       await tour.caption(`<b>${baseCode}</b> en el panel de lecturas pendientes, con 2 personas`);
       await tour.pause(1500);
       // El Excel del panel lleva las mismas lecturas, con los mismos filtros.
-      const sheet = await tour.download(page.locator("main a", { hasText: "Descargar .xlsx" }).first());
+      const exportLink = page.locator("main a", { hasText: "Descargar .xlsx" }).first();
+      assert.ok((await exportLink.getAttribute("href"))?.includes(`q=${encodeURIComponent(baseCode)}`), "el Excel lleva el filtro del PNT");
+      const sheet = await tour.download(exportLink);
       const cells = ooxmlText(sheet.bytes, /^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/);
       for (const value of [baseCode, session.name!, "Turno de noche (ficticio)", "Persona externa"]) assert.ok(cells.includes(value), `el Excel de pendientes contiene «${value}»`);
+      assert.match(cells, /Turno de noche \(ficticio\)\s*Sí/, "la persona externa sale marcada como externa");
       await tour.click(group.locator("tr", { has: page.locator("td:first-child", { hasText: session.name! }) }).getByRole("button", { name: "Marcar como leído" }));
       await waitForSaved(async () => (await pending()) === 1 || null, "la lectura propia desde el panel");
       await tour.click(page.locator(".reading-group tr", { hasText: "Turno de noche" }).getByRole("button", { name: "Confirmar lectura" }));

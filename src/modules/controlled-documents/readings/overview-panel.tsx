@@ -8,7 +8,7 @@ import { displayDate } from "../domain";
 import { readingDueDate } from "./domain";
 import { assignableCandidates, canAssignSomeReading, groupPendingReadings, type OverviewFilters } from "./overview";
 import type { Principal } from "@/lib/auth/context";
-import { OVERVIEW_ROW_LIMIT, bulkReadingCandidates, pendingReadingsOverview, type OverviewReading } from "./queries";
+import { EXPORT_ROW_LIMIT, OVERVIEW_ROW_LIMIT, bulkReadingCandidates, pendingReadingsOverview, type OverviewReading } from "./queries";
 import { confirmOwnReadingAction, confirmReadingForOtherAction } from "./actions";
 import { ReadingActionForm } from "./forms";
 import { BulkReadingForm } from "./bulk-form";
@@ -89,7 +89,8 @@ async function Pending({ filters, today, me, departments }: { filters: OverviewF
         </div>
       </form>
     </section>
-    {total ? <div className="reading-export"><PermissionGate permission="EXPORT" module="PNT"><a className="button" href={`/api/controlled-documents/readings/export${href(filters, { view: "pending" }).replace("/controlled-documents/readings", "")}`}>Descargar .xlsx</a></PermissionGate></div> : null}
+    {total > EXPORT_ROW_LIMIT ? <PermissionGate permission="EXPORT" module="PNT"><p className="form-feedback" role="status">El Excel admite hasta {EXPORT_ROW_LIMIT} lecturas: acota con los filtros para descargarlo.</p></PermissionGate> : null}
+    {total && total <= EXPORT_ROW_LIMIT ? <div className="reading-export"><PermissionGate permission="EXPORT" module="PNT"><a className="button" href={`/api/controlled-documents/readings/export${href(filters, { view: "pending" }).replace("/controlled-documents/readings", "")}`}>Descargar .xlsx</a></PermissionGate></div> : null}
     {total > rows.length ? <p className="form-feedback" role="status">Se muestran las {OVERVIEW_ROW_LIMIT} con el plazo más próximo de {total}; acota con los filtros.</p> : null}
     {!groups.length ? <div className="empty-panel">{filtered ? "Ninguna lectura pendiente con estos filtros." : "No hay lecturas pendientes."}</div> : null}
     {groups.map(group => <section key={group.key} className="card pnt-readings-panel reading-group" data-reading-group={group.label}>

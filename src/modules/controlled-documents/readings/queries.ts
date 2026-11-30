@@ -45,15 +45,16 @@ export type DocumentReading = Awaited<ReturnType<typeof getDocumentReadings>>["r
 /** Tope de filas del panel de pendientes: con más, se pide acotar con los filtros. */
 export const OVERVIEW_ROW_LIMIT = 1000;
 
-/** Entrega 2: lecturas pendientes de todos los PNT, con los filtros del panel. */
 /** Tope del Excel del panel: con más, se pide acotar con los filtros. */
 export const EXPORT_ROW_LIMIT = 10000;
 
-export async function pendingReadingsOverview(filters: Pick<OverviewFilters, "person" | "q" | "department" | "overdue">, today: string, limit = OVERVIEW_ROW_LIMIT) {
+type Filters = Pick<OverviewFilters, "person" | "q" | "department" | "overdue">;
+/** Condición de las lecturas pendientes con los filtros del panel (la misma para la página y el Excel). */
+function overviewWhere(filters: Filters, today: string): Prisma.ControlledReadingAssignmentWhereInput {
   const base = pendingPntReading(undefined);
   const person = filters.person.startsWith("user:") ? { readerUserId: filters.person.slice(5) }
     : filters.person.startsWith("external:") ? { readerUserId: null, readerName: { equals: filters.person.slice(9), mode: "insensitive" as const } } : {};
-  const where: Prisma.ControlledReadingAssignmentWhereInput = {
+  return {
     ...base, ...person,
     ...(filters.overdue ? { dueDate: { lt: new Date(`${today}T00:00:00Z`) } } : {}),
     document: {
@@ -62,29 +63,43 @@ export async function pendingReadingsOverview(filters: Pick<OverviewFilters, "pe
       ...(filters.q ? { OR: [{ baseCode: { contains: filters.q, mode: "insensitive" } }, { title: { contains: filters.q, mode: "insensitive" } }] } : {}),
     },
   };
+}
+
+/** Filas de lecturas pendientes, por plazo más próximo. */
+async function overviewRows(where: Prisma.ControlledReadingAssignmentWhereInput, take: number) {
+  const rows = await prisma.controlledReadingAssignment.findMany({
+    where, take, orderBy: [{ dueDate: "asc" }, { id: "asc" }],
+    select: { id: true, documentId: true, readerUserId: true, readerName: true, dueDate: true, assignedAt: true, assignedByText: true, document: { select: { baseCode: true, title: true, departmentCodeSnapshot: true } }, revision: { select: { revisionCode: true } } },
+  });
+  return rows.map(row => ({
+    id: row.id, documentId: row.documentId, baseCode: row.document.baseCode ?? "Sin código", title: row.document.title ?? "", revisionCode: row.revision.revisionCode,
+    readerUserId: row.readerUserId, readerName: row.readerName, dueDate: row.dueDate.toISOString().slice(0, 10), assignedAt: row.assignedAt, assignedByText: row.assignedByText,
+    department: row.document.departmentCodeSnapshot ?? "", assignedOn: administrativeToday(row.assignedAt),
+  }));
+}
+
+/** Entrega 2: lecturas pendientes de todos los PNT, con los filtros del panel. */
+export async function pendingReadingsOverview(filters: Filters, today: string) {
+  const where = overviewWhere(filters, today);
   const [rows, total, overdue, readers, documents, people] = await Promise.all([
-    prisma.controlledReadingAssignment.findMany({
-      where, take: limit, orderBy: [{ dueDate: "asc" }, { id: "asc" }],
-      select: { id: true, documentId: true, readerUserId: true, readerName: true, dueDate: true, assignedAt: true, assignedByText: true, document: { select: { baseCode: true, title: true, departmentCodeSnapshot: true } }, revision: { select: { revisionCode: true } } },
-    }),
+    overviewRows(where, OVERVIEW_ROW_LIMIT),
     prisma.controlledReadingAssignment.count({ where }),
     prisma.controlledReadingAssignment.count({ where: { ...where, dueDate: { lt: new Date(`${today}T00:00:00Z`) } } }),
     // Personas con alguna lectura pendiente (para el filtro), agrupadas en la base de datos.
-    prisma.controlledReadingAssignment.groupBy({ by: ["readerUserId", "readerName"], where: base }),
+    prisma.controlledReadingAssignment.groupBy({ by: ["readerUserId", "readerName"], where: pendingPntReading(undefined) }),
     // Contadores de todo el resultado filtrado, no solo de las filas mostradas.
     prisma.controlledReadingAssignment.groupBy({ by: ["documentId"], where }),
     prisma.controlledReadingAssignment.groupBy({ by: ["readerUserId", "readerName"], where }),
   ]);
   const options = [...new Map(readers.map(row => [readerKey(row), { key: readerKey(row), name: row.readerName, external: !row.readerUserId }])).values()]
     .sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
-  return {
-    total, overdue, people: options, documentCount: documents.length, personCount: new Set(people.map(row => readerKey(row))).size,
-    rows: rows.map(row => ({
-      id: row.id, documentId: row.documentId, baseCode: row.document.baseCode ?? "Sin código", title: row.document.title ?? "", revisionCode: row.revision.revisionCode,
-      readerUserId: row.readerUserId, readerName: row.readerName, dueDate: row.dueDate.toISOString().slice(0, 10), assignedAt: row.assignedAt, assignedByText: row.assignedByText,
-      department: row.document.departmentCodeSnapshot ?? "", assignedOn: administrativeToday(row.assignedAt),
-    })),
-  };
+  return { total, overdue, people: options, documentCount: documents.length, personCount: new Set(people.map(row => readerKey(row))).size, rows };
+}
+
+/** Excel del panel: todas las lecturas pendientes con los filtros (no solo las que muestra la página), hasta el tope. */
+export async function pendingReadingsForExport(filters: Filters, today: string) {
+  const rows = await overviewRows(overviewWhere(filters, today), EXPORT_ROW_LIMIT + 1);
+  return rows.length > EXPORT_ROW_LIMIT ? { tooMany: true as const, rows: [] } : { tooMany: false as const, rows };
 }
 export type OverviewReading = Awaited<ReturnType<typeof pendingReadingsOverview>>["rows"][number];
 
