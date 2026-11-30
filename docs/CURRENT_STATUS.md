@@ -193,6 +193,8 @@ Sin objetivos, gráfico de control ni tasa de reclamaciones por volumen distribu
 - **Resultado** con las plantillas oficiales: los 24 anexos son correctos. Encontró un fallo, ya corregido: en el Anexo III de Devoluciones, la tabla de la justificación del plazo excepcional salía sin su texto.
 - **Procedimiento** en [ANNEX_VERIFICATION.md](ANNEX_VERIFICATION.md).
 
+**Controles de cambios sin importación histórica (2026-11-30, D-142):** decisión de la persona responsable: los Controles de cambios 2025–2026 no se importan y se empezará de cero cuando la aplicación entre en uso. DATA1 deja de incluir ese importador. Solo documentación: sin cambios de código.
+
 **Descargas por versión solo con su plantilla instalada (2026-11-30, TPL2):**
 - **Problema:** las descargas por versión («Descargar Anexo III V00», «Anexo V · 01», «Descargar Anexo V histórico», «Solicitud/Dictamen en esta versión», informes de Auditorías por versión) se ofrecían aunque faltara la plantilla que usan, mientras la misma ficha ya avisaba de que faltaba (encontrado en la revisión de TPL1).
 - **Arreglo:** la ficha calcula, para cada versión, la plantilla con la que la ruta generaría el documento y solo ofrece la descarga si tiene su archivo instalado; si no, muestra el aviso de TPL1 («plantilla oficial no instalada · Revisar plantillas»).
