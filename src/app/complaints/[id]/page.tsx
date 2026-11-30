@@ -52,7 +52,7 @@ import { reviewTargetWithValue } from "@/lib/qms/review/targets/catalog";
 import { complaintCapaPlanReviewTarget,complaintReviewTargets } from "@/lib/qms/review/targets/complaints";
 import { administrativeTodayDate } from "@/lib/qms/administrative-date";
 import { DocumentType, QmsRecordType } from "@prisma/client";
-import { recordAnnexTemplate } from "@/modules/configuration/template-readiness";
+import { recordAnnexTemplate, versionAnnexReadiness } from "@/modules/configuration/template-readiness";
 import { TemplateMissingNote } from "@/components/template-missing-note";
 import { prisma } from "@/lib/db";
 import { complaintAnnexIVDefaultVersion } from "@/modules/complaints/documents/template-version";
@@ -99,6 +99,8 @@ async function ComplaintDetailPageAuthenticatedContent({params,searchParams}:{pa
   recordAnnexTemplate(QmsRecordType.COMPLAINT,DocumentType.COMPLAINT_ANNEX_III,r.annexIIITemplateVersion,"03"),
   recordAnnexTemplate(QmsRecordType.COMPLAINT,DocumentType.COMPLAINT_ANNEX_IV,r.annexIVTemplateVersion,complaintAnnexIVDefaultVersion(r)),
  ]);
+ // TPL2: cada versión se descarga con su plantilla; solo se ofrece si está instalada.
+ const versionReady=await versionAnnexReadiness("COMPLAINT",r.qmsRecord.versions,[{annex:"III",documentType:DocumentType.COMPLAINT_ANNEX_III},{annex:"IV",documentType:DocumentType.COMPLAINT_ANNEX_IV}]);
  const currentSignedDocument=currentVersion?.documents.find(document=>document.kind==="SIGNED_PDF")??null;
  const signedVersionCount=r.qmsRecord.versions.filter(version=>version.documents.some(document=>document.kind==="SIGNED_PDF")).length;
  const derived=r.qmsRecord.sourceRelations.filter(x=>x.relationType==="GENERATES"&&(x.targetRecord.recordType==="CAPA"||x.targetRecord.recordType==="RETURN")).map(x=>x.targetRecord);
@@ -271,8 +273,8 @@ async function ComplaintDetailPageAuthenticatedContent({params,searchParams}:{pa
       <div className="record-version-detail"><span>Registrada</span><strong>{formatDate(item.createdAt)} · {item.createdByText??"Sistema"}</strong></div>
      </div>
      <div className="document-actions">
-      <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/complaints/${id}/annex-iii?version=${item.sequenceNumber}`}>Descargar Anexo III {versionLabel(item.sequenceNumber)}</a></PermissionGate>
-      <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/complaints/${id}/annex-iv?version=${item.sequenceNumber}`}>Descargar Anexo IV {versionLabel(item.sequenceNumber)}</a></PermissionGate>
+      {versionReady.get(item.sequenceNumber)?.III?<PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/complaints/${id}/annex-iii?version=${item.sequenceNumber}`}>Descargar Anexo III {versionLabel(item.sequenceNumber)}</a></PermissionGate>:<TemplateMissingNote annex={`Anexo III ${versionLabel(item.sequenceNumber)}`} permission={["GENERATE_DOCUMENT","DOWNLOAD"]} />}
+      {versionReady.get(item.sequenceNumber)?.IV?<PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/complaints/${id}/annex-iv?version=${item.sequenceNumber}`}>Descargar Anexo IV {versionLabel(item.sequenceNumber)}</a></PermissionGate>:<TemplateMissingNote annex={`Anexo IV ${versionLabel(item.sequenceNumber)}`} permission={["GENERATE_DOCUMENT","DOWNLOAD"]} />}
       {signedDocument?<PermissionGate permission="DOWNLOAD"><a className="button small" href={`/api/complaints/${id}/versions/${item.sequenceNumber}/signed-pdf`}>Descargar PDF firmado {versionLabel(item.sequenceNumber)}</a><PreviewLink href={`/api/complaints/${id}/versions/${item.sequenceNumber}/signed-pdf`} mimeType="application/pdf" /></PermissionGate>:null}
      </div>
      <div className="version-signed-document"><strong>PDF firmado: {signedDocument?"Disponible":"No cargado"}</strong>

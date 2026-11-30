@@ -10,6 +10,7 @@ import type {
   ChangeDocumentRecord,
   ChangeDocumentTask,
 } from "@/modules/change-control/documents/types";
+import { changeAnnexTemplateCode } from "@/lib/qms/annex-template-codes";
 
 function date(value: Date | null | undefined) {
   return value ? new Intl.DateTimeFormat("es-ES").format(value) : "";
@@ -71,7 +72,7 @@ export async function generateChangeAnnexV(
   const followup = record.followups.find((item) => item.sequenceNumber === followupSequence);
   if (!followup) throw new Error(`No existe el seguimiento ${String(followupSequence).padStart(2, "0")}.`);
 
-  const versionCode = record.annexVTemplateVersion?.versionCode ?? "03";
+  const versionCode = changeAnnexTemplateCode(record, "V");
   const entries = readZip(await loadChangeAnnexVTemplate(versionCode));
   let xml = getZipEntryText(entries, "word/document.xml");
 

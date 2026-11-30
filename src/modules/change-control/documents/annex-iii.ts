@@ -5,6 +5,7 @@ import { changeControlAnnexTablePlacements } from "@/modules/change-control/text
 import { sanitizeOfficeMetadata } from "@/lib/ooxml/metadata";
 import { loadChangeAnnexIIITemplate } from "@/modules/change-control/documents/templates";
 import type { ChangeDocumentRecord } from "@/modules/change-control/documents/types";
+import { changeAnnexTemplateCode } from "@/lib/qms/annex-template-codes";
 
 function date(value: Date | null | undefined) {
   return value ? new Intl.DateTimeFormat("es-ES").format(value) : "";
@@ -33,7 +34,7 @@ function scopeText(record: ChangeDocumentRecord) {
 }
 
 export async function generateChangeAnnexIII(record: ChangeDocumentRecord) {
-  const versionCode = record.annexIIITemplateVersion?.versionCode ?? "03";
+  const versionCode = changeAnnexTemplateCode(record, "III");
   const entries = readZip(await loadChangeAnnexIIITemplate(versionCode));
   let xml = getZipEntryText(entries, "word/document.xml");
 

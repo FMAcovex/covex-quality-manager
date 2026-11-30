@@ -9,6 +9,7 @@ import { storedTextTables } from "@/lib/forms/text-tables";
 import { changeControlAnnexTablePlacements } from "@/modules/change-control/text-tables";
 import { loadChangeAnnexIVTemplate } from "@/modules/change-control/documents/templates";
 import type { ChangeDocumentRecord, ChangeDocumentTask } from "@/modules/change-control/documents/types";
+import { changeAnnexTemplateCode } from "@/lib/qms/annex-template-codes";
 
 function date(value: Date | null | undefined) {
   return value ? new Intl.DateTimeFormat("es-ES").format(value) : "";
@@ -65,7 +66,7 @@ function groupTasks(tasks: ChangeDocumentTask[]) {
 }
 
 export async function generateChangeAnnexIV(record: ChangeDocumentRecord) {
-  const versionCode = record.annexIVTemplateVersion?.versionCode ?? "03";
+  const versionCode = changeAnnexTemplateCode(record, "IV");
   const entries = readZip(await loadChangeAnnexIVTemplate(versionCode));
   let xml = getZipEntryText(entries, "word/document.xml");
 

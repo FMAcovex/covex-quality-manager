@@ -14,4 +14,7 @@ export function templateAssetReady(template: {
  * archivo guardado o ruta, y huella registrada. Sirve para comprobarlo sin leer los bytes (D-112).
  */
 export const installedTemplateWhere = (id: string): Prisma.TemplateVersionWhereInput =>
-  ({ id, checksum: { not: null }, OR: [{ fileData: { not: null } }, { filePath: { not: null } }] });
+  ({ id, ...installedTemplateFilter });
+
+/** El mismo criterio para varias plantillas a la vez (TPL2: descargas por versión). */
+export const installedTemplateFilter = { checksum: { not: null }, OR: [{ fileData: { not: null } }, { filePath: { not: null } }] } satisfies Prisma.TemplateVersionWhereInput;
