@@ -126,3 +126,12 @@ describe("versionAnnexReadiness en varios anexos", () => {
     expect(ready.get(2)?.III).toBe(true);
   });
 });
+
+describe("versionAnnexReadiness con una instantánea no válida", () => {
+  it("no rompe la ficha: esa versión no ofrece la descarga (la ruta tampoco podría generarla)", async () => {
+    const { versionAnnexReadiness } = await import("./template-readiness");
+    rows.set("capa05", { id: "capa05", module: "CAPA", documentType: "CAPA_ANNEX_III", versionCode: "05", ...installed });
+    const ready = await versionAnnexReadiness("CAPA", [{ sequenceNumber: 0, snapshot: { capa: { anexoIIITemplateVersionCode: "05" } } }, { sequenceNumber: 1, snapshot: null }], [{ annex: "III", documentType: "CAPA_ANNEX_III" }]);
+    expect([ready.get(0)?.III, ready.get(1)?.III]).toEqual([true, false]);
+  });
+});

@@ -118,7 +118,9 @@ export async function versionAnnexReadiness(
   versions: Array<{ sequenceNumber: number; snapshot: Prisma.JsonValue }>,
   annexes: Array<{ annex: "III" | "IV" | "V"; documentType: DocumentType }>,
 ) {
-  const codes = versions.map(version => ({ sequenceNumber: version.sequenceNumber, codes: versionTemplateCodes(module, version.snapshot) }));
+  // Una instantánea que no se puede leer no tiene plantilla: la ruta tampoco generaría esa versión, y la ficha sigue mostrándose.
+  const codesOf = (snapshot: Prisma.JsonValue): Record<string, string> => { try { return versionTemplateCodes(module, snapshot); } catch { /* Versión ilegible: sin descarga. */ return {}; } };
+  const codes = versions.map(version => ({ sequenceNumber: version.sequenceNumber, codes: codesOf(version.snapshot) }));
   const result = new Map<number, Partial<Record<"III" | "IV" | "V", boolean>>>(versions.map(version => [version.sequenceNumber, {}]));
   const ready = await Promise.all(annexes.map(({ annex, documentType }) => installedTemplateCodes(module, documentType, codes.map(item => item.codes[annex]).filter(Boolean))));
   annexes.forEach(({ annex }, index) => { for (const item of codes) result.get(item.sequenceNumber)![annex] = ready[index].has(item.codes[annex]); });
