@@ -193,6 +193,19 @@ Sin objetivos, gráfico de control ni tasa de reclamaciones por volumen distribu
 - **Resultado** con las plantillas oficiales: los 24 anexos son correctos. Encontró un fallo, ya corregido: en el Anexo III de Devoluciones, la tabla de la justificación del plazo excepcional salía sin su texto.
 - **Procedimiento** en [ANNEX_VERIFICATION.md](ANNEX_VERIFICATION.md).
 
+**Descargas por versión solo con su plantilla instalada (2026-11-30, TPL2):**
+- **Problema:** las descargas por versión («Descargar Anexo III V00», «Anexo V · 01», «Descargar Anexo V histórico», «Solicitud/Dictamen en esta versión», informes de Auditorías por versión) se ofrecían aunque faltara la plantilla que usan, mientras la misma ficha ya avisaba de que faltaba (encontrado en la revisión de TPL1).
+- **Arreglo:** la ficha calcula, para cada versión, la plantilla con la que la ruta generaría el documento y solo ofrece la descarga si tiene su archivo instalado; si no, muestra el aviso de TPL1 («plantilla oficial no instalada · Revisar plantillas»).
+  - **Desviaciones, CAPA, Reclamaciones y Controles de cambios:** el código de plantilla sale de la instantánea de la versión con la misma función que usa el generador (`src/lib/qms/annex-template-codes.ts`, ahora compartida por los generadores y las fichas, con las versiones por defecto definidas una sola vez). Una consulta por anexo (`installedTemplateCodes`, `versionAnnexReadiness`), con el criterio de «instalada» del cargador y sin leer los bytes.
+  - **Auditorías:** como la ruta, la versión se descarga si ya tiene su documento generado guardado (se devuelve tal cual) o, si no, si la plantilla fijada en su instantánea está instalada y es de ese tipo (`auditVersionDocumentReady`).
+  - En Controles de cambios, un seguimiento sin versión guardada ya no ofrece «Descargar Anexo V · NN» (la ruta respondía «La versión solicitada no existe»).
+- **Pruebas:**
+  - `template-readiness.test.ts`: códigos instalados (archivo o ruta con huella; sin huella no cuenta; otro módulo no cuenta) y disponibilidad por versión;
+  - `annex-template-codes.test.ts`: código de cada anexo y de cada versión, incluido el Anexo IV de Reclamaciones con la plantilla del Anexo III;
+  - `audits/documents/version-readiness.test.ts`: documento guardado, plantilla fijada instalada o no, y tipo sin plantilla;
+  - el recorrido de Desviaciones comprueba la descarga de la primera versión (en CI, sin plantillas, el aviso y que la ruta responde «Plantilla oficial no disponible»); falló con la ficha anterior. Los ocho recorridos pasan.
+- **Sin cambio:** las rutas de descarga y su comportamiento; la plantilla de un expediente sin versión sigue como en TPL1.
+
 **Lecturas de PNT: Excel del panel de pendientes (2026-11-30, D-141):**
 - **Qué cambia:** «Descargar .xlsx» en «Lecturas de PNT» → «Pendientes» (`/api/controlled-documents/readings/export`, permiso de exportar PNT). Una fila por lectura, con los filtros y el orden de la página pero con todas las que los cumplen (la página muestra hasta 1000); hasta 10 000 lecturas (con más, el panel pide acotar en vez de ofrecer el botón); celdas sin fórmulas.
 - **Confirmado:** plazo por defecto de 15 días, «Asignadas a mí» con las lecturas pendientes y fecha de lectura anterior a hoy pero no futura.

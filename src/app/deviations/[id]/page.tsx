@@ -30,7 +30,7 @@ import { addDeviationRelationAction, unlinkDeviationCapaAction } from "@/modules
 import { deadlineLabel, deviationProvenanceLabel, formatDate, measuresLabel, triStateLabel } from "@/modules/deviations/domain";
 import { getDeviationDetail } from "@/modules/deviations/queries";
 import { DocumentType, QmsRecordType } from "@prisma/client";
-import { recordAnnexTemplate } from "@/modules/configuration/template-readiness";
+import { recordAnnexTemplate, versionAnnexReadiness } from "@/modules/configuration/template-readiness";
 import { TemplateMissingNote } from "@/components/template-missing-note";
 import { DEFAULT_DEVIATION_ANNEX_III_VERSION } from "@/modules/deviations/documents/templates";
 import { recordVersionSummary, versionLabel } from "@/lib/qms/versioning";
@@ -156,6 +156,8 @@ async function DeviationDetailPageAuthenticatedContent({
   // TPL1: la plantilla que usará la generación; solo se ofrece generar o descargar si tiene su archivo instalado.
   const annexTemplate = await recordAnnexTemplate(QmsRecordType.DEVIATION, DocumentType.DEVIATION_ANNEX_III, deviation.anexoIIITemplateVersion, DEFAULT_DEVIATION_ANNEX_III_VERSION);
   const annexReady = Boolean(annexTemplate?.ready);
+  // TPL2: cada versión se descarga con su plantilla; solo se ofrece si está instalada.
+  const versionReady = await versionAnnexReadiness("DEVIATION", deviation.qmsRecord.versions, [{ annex: "III", documentType: DocumentType.DEVIATION_ANNEX_III }]);
   const currentSignedDocument = currentVersion?.documents.find((document) => document.kind === "SIGNED_PDF") ?? null;
   const reviewMode = review === "1";
   const basePath = `/deviations/${id}`;
@@ -698,9 +700,9 @@ async function DeviationDetailPageAuthenticatedContent({
                       return (
                         <>
                           <div className="document-actions">
-                            <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/deviations/${id}/annex-iii?version=${item.sequenceNumber}`}>
+                            {versionReady.get(item.sequenceNumber)?.III ? <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/deviations/${id}/annex-iii?version=${item.sequenceNumber}`}>
                               Descargar Anexo III {versionLabel(item.sequenceNumber)}
-                            </a></PermissionGate>
+                            </a></PermissionGate> : <TemplateMissingNote annex={`Anexo III ${versionLabel(item.sequenceNumber)}`} />}
                             {signedDocument ? (
                               <PermissionGate permission="DOWNLOAD"><a
                                 className="button small"

@@ -18,6 +18,8 @@ import { listCapaPlanVersions } from "../capa-plan-service";
 import { receivedAuditScenario } from "../domain";
 import { withBytes } from "@/lib/db-binary-omit";
 import { auditTemplateCandidateInForce, auditTemplateInForce, auditTemplateReferenceDate } from "./template-choice";
+import { auditVersionDocumentReady } from "./version-readiness";
+import { installedTemplateFilter } from "@/modules/configuration/template-asset-ready";
 const digest = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 const types: DocumentType[] = [DocumentType.AUDIT_INTERNAL_REPORT, DocumentType.AUDIT_EXTERNAL_REPORT, DocumentType.AUDIT_CAPA_PLAN, DocumentType.AUDIT_EXTERNAL_PLAN];
 const json = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
@@ -97,6 +99,29 @@ export async function getAuditDocument(auditId: string, documentId: string, sign
   if(!d?.fileData)throw new Error("Documento no disponible en este expediente.");
   if(d.checksum && digest(d.fileData)!==d.checksum)throw new Error("El archivo no coincide con su checksum.");return d;
 }
+const AUDIT_VERSION_MIME: Record<string, string> = { AUDIT_CAPA_PLAN: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+const auditVersionMime = (type: string) => AUDIT_VERSION_MIME[type] ?? "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+async function auditVersionReadiness(versions: Array<{ id: string; snapshot: Prisma.JsonValue }>) {
+  // Una instantánea incompatible no tiene plantillas fijadas: la ruta tampoco la genera (rechaza la versión).
+  const pinnedOf = (snapshot: Prisma.JsonValue) => { try { return readAuditSnapshot(snapshot).templates; } catch { /* Sin plantillas fijadas: no se ofrece la descarga. */ return []; } };
+  const pinned = new Map(versions.map(v => [v.id, pinnedOf(v.snapshot)]));
+  const ids = [...new Set([...pinned.values()].flat().map(t => t.id))];
+  const [stored, installed] = await Promise.all([
+    versions.length ? prisma.generatedDocument.findMany({ where: { recordVersionId: { in: versions.map(v => v.id) }, fileData: { not: null } }, select: { recordVersionId: true, documentType: true, mimeType: true } }) : [],
+    ids.length ? prisma.templateVersion.findMany({ where: { id: { in: ids }, module: "AUDIT", ...installedTemplateFilter }, select: { id: true, documentType: true } }) : [],
+  ]);
+  const installedType = new Map(installed.map(t => [t.id, t.documentType as string]));
+  const result: Record<string, Record<string, boolean>> = {};
+  for (const v of versions) {
+    const storedTypes = new Set(stored.filter(d => d.recordVersionId === v.id && d.mimeType === auditVersionMime(d.documentType)).map(d => d.documentType as string));
+    const templates = pinned.get(v.id) ?? [];
+    // Una plantilla fijada cuenta si está instalada y es del mismo tipo (la ruta lo exige).
+    const ready = new Set(templates.filter(t => installedType.get(t.id) === t.documentType).map(t => t.id));
+    result[v.id] = Object.fromEntries((["AUDIT_INTERNAL_REPORT", "AUDIT_EXTERNAL_REPORT", "AUDIT_EXTERNAL_PLAN"] as DocumentType[]).map(type => [type, auditVersionDocumentReady(type, { templates, storedTypes }, ready)]));
+  }
+  return result;
+}
+
 export async function getAuditReportView(id: string) {
   const audit=await prisma.audit.findUnique({where:{id},include:auditReportInclude});
   if(!audit)return null;
@@ -111,5 +136,7 @@ export async function getAuditReportView(id: string) {
     audit.scenario==='SUPPLIER'?auditTemplateCandidateInForce(prisma,DocumentType.AUDIT_EXTERNAL_PLAN,reference):null,
   ]);
   const templateReady={AUDIT_CAPA_PLAN:Boolean(capaPlanTemplate),AUDIT_EXTERNAL_PLAN:Boolean(externalPlanTemplate)};
-  return {audit,versions,closure,capaPlanVersions,templateReady};
+  // TPL2: cada descarga por versión, como la ruta: documento ya guardado o plantilla fijada instalada.
+  const versionReady=await auditVersionReadiness(versions);
+  return {audit,versions,closure,capaPlanVersions,templateReady,versionReady};
 }

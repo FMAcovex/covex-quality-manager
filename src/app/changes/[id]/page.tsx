@@ -63,7 +63,7 @@ import { uploadChangeControlSignedPdfAction } from "@/modules/change-control/sig
 import { qmsRecordDisplayCode } from "@/lib/qms/record-links";
 import { administrativeTodayDate } from "@/lib/qms/administrative-date";
 import { DocumentType, QmsRecordType } from "@prisma/client";
-import { recordAnnexTemplate } from "@/modules/configuration/template-readiness";
+import { recordAnnexTemplate, versionAnnexReadiness } from "@/modules/configuration/template-readiness";
 import { TemplateMissingNote } from "@/components/template-missing-note";
 
 export const dynamic = "force-dynamic";
@@ -99,6 +99,10 @@ async function ChangeControlDetailPageAuthenticatedContent({
     recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_III, record.annexIIITemplateVersion, "03"),
     recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_IV, record.annexIVTemplateVersion, "03"),
     recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_V, record.annexVTemplateVersion, "03"),
+  ]);
+  // TPL2: cada versión se descarga con su plantilla; solo se ofrece si está instalada.
+  const versionReady = await versionAnnexReadiness("CHANGE_CONTROL", record.qmsRecord.versions, [
+    { annex: "III", documentType: DocumentType.CHANGE_ANNEX_III }, { annex: "IV", documentType: DocumentType.CHANGE_ANNEX_IV }, { annex: "V", documentType: DocumentType.CHANGE_ANNEX_V },
   ]);
   const department = [record.departmentCodeSnapshot, record.departmentNameSnapshot]
     .filter(Boolean)
@@ -439,9 +443,9 @@ async function ChangeControlDetailPageAuthenticatedContent({
                           <PermissionGate permission={item.closeChange ? ["FOLLOWUP", "CLOSE"] : "FOLLOWUP"}><Link className="button small" href={`/changes/${id}/followups/${item.sequenceNumber}/edit`}>
                             Editar seguimiento
                           </Link></PermissionGate>
-                          <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/changes/${id}/annex-v?version=${item.sequenceNumber}`}>
+                          {versionReady.get(item.sequenceNumber)?.V ? <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/changes/${id}/annex-v?version=${item.sequenceNumber}`}>
                             Descargar Anexo V · {String(item.sequenceNumber).padStart(2,"0")}
-                          </a></PermissionGate>
+                          </a></PermissionGate> : versionReady.has(item.sequenceNumber) ? <TemplateMissingNote annex={`Anexo V · ${String(item.sequenceNumber).padStart(2,"0")}`} /> : null}
                           {signedDocument ? (
                             <PermissionGate permission="DOWNLOAD"><a className="button small" href={`/api/changes/${id}/versions/${item.sequenceNumber}/signed-pdf`}>
                               Descargar PDF firmado
@@ -593,15 +597,15 @@ async function ChangeControlDetailPageAuthenticatedContent({
                         <span className="badge neutral">{version.frozenAt ? "Histórica" : "Vigente"}</span>
                       </div>
                       <div className="document-actions">
-                        <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={urls.annexV}>
+                        {versionReady.get(version.sequenceNumber)?.V ? <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={urls.annexV}>
                           Descargar Anexo V histórico
-                        </a></PermissionGate>
-                        <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={urls.annexIII}>
+                        </a></PermissionGate> : <TemplateMissingNote annex="Anexo V histórico" />}
+                        {versionReady.get(version.sequenceNumber)?.III ? <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={urls.annexIII}>
                           Solicitud en esta versión
-                        </a></PermissionGate>
-                        <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={urls.annexIV}>
+                        </a></PermissionGate> : <TemplateMissingNote annex="Anexo III (solicitud) en esta versión" />}
+                        {versionReady.get(version.sequenceNumber)?.IV ? <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={urls.annexIV}>
                           Dictamen en esta versión
-                        </a></PermissionGate>
+                        </a></PermissionGate> : <TemplateMissingNote annex="Anexo IV (dictamen) en esta versión" />}
                       </div>
                     </article>
                   );

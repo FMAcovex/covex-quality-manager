@@ -28,7 +28,7 @@ import {
 } from "@/modules/capa/domain";
 import { getCapaDetail } from "@/modules/capa/queries";
 import { DocumentType, QmsRecordType } from "@prisma/client";
-import { recordAnnexTemplate } from "@/modules/configuration/template-readiness";
+import { recordAnnexTemplate, versionAnnexReadiness } from "@/modules/configuration/template-readiness";
 import { TemplateMissingNote } from "@/components/template-missing-note";
 import { DEFAULT_CAPA_ANNEX_III_VERSION } from "@/modules/capa/documents/templates";
 import { capaSnapshotVersionFollowupDate, recordVersionSummary } from "@/lib/qms/versioning";
@@ -109,6 +109,8 @@ async function CapaDetailPageAuthenticatedContent({
   const currentVersion = capa.qmsRecord.versions.at(-1) ?? null;
   // TPL1: la plantilla que usará la generación; solo se ofrece generar o descargar si tiene su archivo instalado.
   const annexTemplate = await recordAnnexTemplate(QmsRecordType.CAPA, DocumentType.CAPA_ANNEX_III, capa.annexIIITemplateVersion, DEFAULT_CAPA_ANNEX_III_VERSION);
+  // TPL2: cada versión se descarga con su plantilla; solo se ofrece si está instalada.
+  const versionReady = await versionAnnexReadiness("CAPA", capa.qmsRecord.versions, [{ annex: "III", documentType: DocumentType.CAPA_ANNEX_III }]);
   const annexReady = Boolean(annexTemplate?.ready);
 
   const hasCode = Boolean(capa.qmsRecord.businessCode ?? capa.qmsRecord.annulledBusinessCode);
@@ -525,11 +527,11 @@ async function CapaDetailPageAuthenticatedContent({
                       <div className="document-actions">
                         {capa.status === "DRAFT" ? (
                           <span className="muted-note">El Anexo III estará disponible al abrir la CAPA.</span>
-                        ) : (
+                        ) : versionReady.get(item.sequenceNumber)?.III ? (
                           <PermissionGate permission={["GENERATE_DOCUMENT","DOWNLOAD"]}><a className="button small" href={`/api/capa/${id}/annex-iii?version=${item.sequenceNumber}`}>
                             Descargar Anexo III · {followupLabel(item.sequenceNumber)}
                           </a></PermissionGate>
-                        )}
+                        ) : <TemplateMissingNote annex={`Anexo III · ${followupLabel(item.sequenceNumber)}`} />}
                         {signedDocument ? (
                           <PermissionGate permission="DOWNLOAD"><a
                             className="button small"

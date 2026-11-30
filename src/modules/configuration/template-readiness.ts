@@ -1,7 +1,8 @@
 import "server-only";
-import { DocumentType, QmsRecordType } from "@prisma/client";
+import { DocumentType, Prisma, QmsRecordType } from "@prisma/client";
+import { versionTemplateCodes } from "@/lib/qms/annex-template-codes";
 import { prisma } from "@/lib/db";
-import { installedTemplateWhere, templateAssetReady } from "./template-asset-ready";
+import { installedTemplateFilter, installedTemplateWhere, templateAssetReady } from "./template-asset-ready";
 
 export { templateAssetReady };
 
@@ -92,6 +93,39 @@ export async function templateFileInstalled(id: string) {
   return (await prisma.templateVersion.count({ where: installedTemplateWhere(id) })) > 0;
 }
 
+
+/**
+ * TPL2: de los códigos de versión de plantilla de un módulo y tipo, los que tienen su archivo instalado, con el
+ * criterio del cargador y en una sola consulta (sin leer los bytes). Las descargas por versión cargan la plantilla
+ * por módulo, tipo y código, así que la ficha solo las ofrece si su código está aquí.
+ */
+export async function installedTemplateCodes(module: QmsRecordType, documentType: DocumentType, codes: string[]) {
+  const unique = [...new Set(codes)];
+  if (!unique.length) return new Set<string>();
+  const rows = await prisma.templateVersion.findMany({
+    where: { module, documentType, versionCode: { in: unique }, ...installedTemplateFilter },
+    select: { versionCode: true },
+  });
+  return new Set(rows.map(row => row.versionCode));
+}
+
+/**
+ * TPL2: para cada versión guardada, si la plantilla con que se descargaría cada anexo está instalada. El código
+ * sale de la instantánea de la versión con la misma función que usa el generador; una consulta por anexo.
+ */
+export async function versionAnnexReadiness(
+  module: "DEVIATION" | "CAPA" | "COMPLAINT" | "CHANGE_CONTROL",
+  versions: Array<{ sequenceNumber: number; snapshot: Prisma.JsonValue }>,
+  annexes: Array<{ annex: "III" | "IV" | "V"; documentType: DocumentType }>,
+) {
+  const codes = versions.map(version => ({ sequenceNumber: version.sequenceNumber, codes: versionTemplateCodes(module, version.snapshot) }));
+  const result = new Map<number, Partial<Record<"III" | "IV" | "V", boolean>>>(versions.map(version => [version.sequenceNumber, {}]));
+  for (const { annex, documentType } of annexes) {
+    const ready = await installedTemplateCodes(module, documentType, codes.map(item => item.codes[annex]).filter(Boolean));
+    for (const item of codes) result.get(item.sequenceNumber)![annex] = ready.has(item.codes[annex]);
+  }
+  return result;
+}
 
 export async function isActiveTemplateAssetReady(
   module: QmsRecordType,

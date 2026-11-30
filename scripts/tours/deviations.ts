@@ -176,6 +176,13 @@ async function main() {
         for (const expected of [code, marker, "Prensa rotativa P-02"]) assert.ok(text.includes(expected), `el Anexo III contiene «${expected}»`);
         await tour.showDocument(file.name, file.bytes, `<b>Anexo III</b> de ${code}, cumplimentado sobre la plantilla oficial`);
       }
+      // TPL2: la descarga por versión usa la plantilla de esa versión; sin ella instalada, la ficha lo explica.
+      const firstVersion = await prisma.qmsRecordVersion.findFirst({ where: { qmsRecord: { deviation: { id: opened.id } } }, orderBy: { sequenceNumber: "asc" }, select: { sequenceNumber: true } });
+      assert.ok(firstVersion, "la desviación abierta tiene su primera versión");
+      const label = `Anexo III V${String(firstVersion.sequenceNumber).padStart(2, "0")}`;
+      await tour.go(`/deviations/${opened.id}?tab=versions`);
+      const versioned = await tour.downloadOrMissing(page.locator("main a", { hasText: `Descargar ${label}` }).first(), label, `/api/deviations/${opened.id}/annex-iii?version=${firstVersion.sequenceNumber}`);
+      if (versioned) assert.ok(ooxmlText(versioned.bytes, /^word\/document\.xml$/).includes(code), `el ${label} contiene «${code}»`);
       await tour.go(`/deviations?q=${encodeURIComponent(code)}`);
       await page.locator("tr", { hasText: code }).first().waitFor();
       await tour.click(page.locator("summary", { hasText: "Exportar" }));

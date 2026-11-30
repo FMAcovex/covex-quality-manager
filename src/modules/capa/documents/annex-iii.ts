@@ -14,7 +14,8 @@ import {
 import { storedTextTables } from "@/lib/forms/text-tables";
 import { capaAnnexTablePlacements } from "@/modules/capa/text-tables";
 import { sanitizeOfficeMetadata } from "@/lib/ooxml/metadata";
-import { DEFAULT_CAPA_ANNEX_III_VERSION, loadCapaAnnexIIITemplate } from "@/modules/capa/documents/templates";
+import { loadCapaAnnexIIITemplate } from "@/modules/capa/documents/templates";
+import { capaAnnexIIITemplateCode } from "@/lib/qms/annex-template-codes";
 
 type CapaAnnexRecord = {
   qmsRecord: { businessCode: string | null };
@@ -106,7 +107,7 @@ export function fillCapaTextTables(xml: string, record: Pick<CapaAnnexRecord, "t
 }
 
 export async function generateCapaAnnexIII(record: CapaAnnexRecord) {
-  const version = record.annexIIITemplateVersion?.versionCode ?? DEFAULT_CAPA_ANNEX_III_VERSION;
+  const version = capaAnnexIIITemplateCode(record);
   const entries = readZip(await loadCapaAnnexIIITemplate(version));
   let xml = getZipEntryText(entries, "word/document.xml");
 

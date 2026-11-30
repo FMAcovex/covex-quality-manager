@@ -13,13 +13,14 @@ import {
   transformWordCell,
   insertWordCellTables,
 } from "@/lib/ooxml/xml";
-import { DEFAULT_DEVIATION_ANNEX_III_VERSION, loadAnnexIIITemplate } from "@/modules/deviations/documents/templates";
+import { loadAnnexIIITemplate } from "@/modules/deviations/documents/templates";
 import { dispositionAnnexMarks, dispositionChoice } from "@/modules/deviations/disposition";
 import { sanitizeOfficeMetadata } from "@/lib/ooxml/metadata";
 import { appendFiguresPage, type DocumentFigure } from "@/lib/ooxml/figures";
 import { rootCauseAnnexText, storedInvestigationTools } from "@/modules/deviations/investigation-tools";
 import { storedTextTables } from "@/lib/forms/text-tables";
 import { deviationAnnexTablePlacements } from "@/modules/deviations/text-tables";
+import { deviationAnnexIIITemplateCode } from "@/lib/qms/annex-template-codes";
 
 type AnnexIIIRecord = {
   qmsRecord: { businessCode: string | null };
@@ -172,7 +173,7 @@ export function fillTextTables(xml: string, record: Pick<AnnexIIIRecord, "textTa
 
 /** `figures` (D-125): hoja «Figuras» tras la última página; la plantilla no se modifica. */
 export async function generateAnnexIII(record: AnnexIIIRecord, figures: readonly DocumentFigure[] = []) {
-  const templateVersion = record.anexoIIITemplateVersion?.versionCode ?? DEFAULT_DEVIATION_ANNEX_III_VERSION;
+  const templateVersion = deviationAnnexIIITemplateCode(record);
   const entries = readZip(await loadAnnexIIITemplate(templateVersion));
   let xml = getZipEntryText(entries, "word/document.xml");
 
