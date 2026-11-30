@@ -56,6 +56,7 @@ import { recordAnnexTemplate, versionAnnexReadiness } from "@/modules/configurat
 import { TemplateMissingNote } from "@/components/template-missing-note";
 import { prisma } from "@/lib/db";
 import { complaintAnnexIVDefaultVersion } from "@/modules/complaints/documents/template-version";
+import { DEFAULT_COMPLAINT_ANNEX_III_VERSION } from "@/lib/qms/annex-template-codes";
 
 export const dynamic="force-dynamic";
 const tabs=[
@@ -96,7 +97,7 @@ async function ComplaintDetailPageAuthenticatedContent({params,searchParams}:{pa
  const draftForProposal=new Map(proposalDrafts.flatMap(draft=>{const data=draft.extraData as {pendingComplaintActionId?:unknown}|null;return typeof data?.pendingComplaintActionId==="string"?[[data.pendingComplaintActionId,draft.qmsRecordId] as const]:[];}));
  // TPL1: plantilla que usará cada generación (como en las rutas); solo se ofrece si tiene su archivo instalado.
  const [annexIIITemplate,annexIVTemplate]=await Promise.all([
-  recordAnnexTemplate(QmsRecordType.COMPLAINT,DocumentType.COMPLAINT_ANNEX_III,r.annexIIITemplateVersion,"03"),
+  recordAnnexTemplate(QmsRecordType.COMPLAINT,DocumentType.COMPLAINT_ANNEX_III,r.annexIIITemplateVersion,DEFAULT_COMPLAINT_ANNEX_III_VERSION),
   recordAnnexTemplate(QmsRecordType.COMPLAINT,DocumentType.COMPLAINT_ANNEX_IV,r.annexIVTemplateVersion,complaintAnnexIVDefaultVersion(r)),
  ]);
  // TPL2: cada versión se descarga con su plantilla; solo se ofrece si está instalada.

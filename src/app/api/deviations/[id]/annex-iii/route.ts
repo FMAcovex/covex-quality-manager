@@ -14,6 +14,7 @@ import {
   recordVersionTemplateId,
   versionLabel,
 } from "@/lib/qms/versioning";
+import { deviationAnnexIIITemplateCode } from "@/lib/qms/annex-template-codes";
 
 export const runtime = "nodejs";
 
@@ -77,10 +78,8 @@ async function GETAuthenticatedContent(request: Request, context: { params: Prom
         generatedByText: (currentIdentity()?.principal.name ?? process.env.DEFAULT_ACTOR_NAME) || deviation.createdByText,
         metadata: {
           source: "download",
-          templateVersion:
-            annexRecord.anexoIIITemplateVersion?.versionCode ??
-            deviation.anexoIIITemplateVersion?.versionCode ??
-            "06",
+          // La plantilla con la que se ha generado: la misma función que usa el generador.
+          templateVersion: deviationAnnexIIITemplateCode(annexRecord),
           recordVersion: storedVersion?.sequenceNumber ?? null,
         },
       },

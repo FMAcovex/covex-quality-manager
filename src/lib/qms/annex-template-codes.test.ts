@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  capaAnnexIIITemplateCode, changeAnnexTemplateCode, complaintAnnexIIITemplateCode, complaintAnnexIVTemplateCode, deviationAnnexIIITemplateCode,
-  versionTemplateCodes,
+  capaAnnexIIITemplateCode, changeAnnexTemplateCode, complaintAnnexIIITemplateCode, complaintAnnexIVDefaultVersion, complaintAnnexIVTemplateCode, deviationAnnexIIITemplateCode,
+  returnAnnexTemplateCode, versionTemplateCodes, DEFAULT_CHANGE_ANNEX_VERSION, DEFAULT_COMPLAINT_ANNEX_III_VERSION, DEFAULT_RETURN_ANNEX_VERSION,
 } from "./annex-template-codes";
 
 // TPL2: el código de plantilla con que se genera cada anexo. Lo usan el generador y la ficha, para que la ficha
@@ -29,5 +29,18 @@ describe("códigos por versión, desde la instantánea guardada", () => {
     expect(versionTemplateCodes("CAPA", { capa: { anexoIIITemplateVersionCode: "04" } })).toEqual({ III: "04" });
     expect(versionTemplateCodes("COMPLAINT", { complaint: { annexIIITemplateVersionCode: "04" } })).toEqual({ III: "04", IV: "04" });
     expect(versionTemplateCodes("CHANGE_CONTROL", { changeControl: { annexVTemplateVersionCode: "02" } })).toEqual({ III: "03", IV: "03", V: "02" });
+  });
+});
+
+describe("versiones por defecto en un solo sitio", () => {
+  it("Devoluciones: la plantilla del anexo o la versión por defecto", () => {
+    expect(returnAnnexTemplateCode({ annexIVTemplateVersion: { versionCode: "02" } }, "IV")).toBe("02");
+    expect(returnAnnexTemplateCode({}, "V")).toBe(DEFAULT_RETURN_ANNEX_VERSION);
+    expect(DEFAULT_RETURN_ANNEX_VERSION).toBe("03");
+  });
+  it("Reclamaciones: el Anexo IV sin plantilla usa la del Anexo III o la versión por defecto", () => {
+    expect(complaintAnnexIVDefaultVersion({ annexIIITemplateVersion: { versionCode: "02" } })).toBe("02");
+    expect(complaintAnnexIVDefaultVersion({})).toBe(DEFAULT_COMPLAINT_ANNEX_III_VERSION);
+    expect([DEFAULT_CHANGE_ANNEX_VERSION, DEFAULT_COMPLAINT_ANNEX_III_VERSION]).toEqual(["03", "03"]);
   });
 });

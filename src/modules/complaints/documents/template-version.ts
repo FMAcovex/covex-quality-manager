@@ -1,7 +1,2 @@
-/**
- * Versión del Anexo IV de una reclamación cuando no tiene plantilla asignada: la del Anexo III (mismo PNT) o «03».
- * La usan la generación y la ficha (TPL1), para que la ficha compruebe la misma plantilla que se usará.
- */
-export function complaintAnnexIVDefaultVersion(r: { annexIIITemplateVersion?: { versionCode: string } | null }) {
-  return r.annexIIITemplateVersion?.versionCode ?? "03";
-}
+/** Versión del Anexo IV de una reclamación sin plantilla asignada (TPL1): definida en annex-template-codes. */
+export { complaintAnnexIVDefaultVersion } from "@/lib/qms/annex-template-codes";

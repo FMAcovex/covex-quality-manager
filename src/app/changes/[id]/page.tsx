@@ -64,6 +64,7 @@ import { qmsRecordDisplayCode } from "@/lib/qms/record-links";
 import { administrativeTodayDate } from "@/lib/qms/administrative-date";
 import { DocumentType, QmsRecordType } from "@prisma/client";
 import { recordAnnexTemplate, versionAnnexReadiness } from "@/modules/configuration/template-readiness";
+import { DEFAULT_CHANGE_ANNEX_VERSION } from "@/lib/qms/annex-template-codes";
 import { TemplateMissingNote } from "@/components/template-missing-note";
 
 export const dynamic = "force-dynamic";
@@ -96,9 +97,9 @@ async function ChangeControlDetailPageAuthenticatedContent({
   const documentUrls = changeControlDocumentUrls(id);
   // TPL1: plantilla que usará cada generación; solo se ofrece generar o descargar si tiene su archivo instalado.
   const [annexIIITemplate, annexIVTemplate, annexVTemplate] = await Promise.all([
-    recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_III, record.annexIIITemplateVersion, "03"),
-    recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_IV, record.annexIVTemplateVersion, "03"),
-    recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_V, record.annexVTemplateVersion, "03"),
+    recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_III, record.annexIIITemplateVersion, DEFAULT_CHANGE_ANNEX_VERSION),
+    recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_IV, record.annexIVTemplateVersion, DEFAULT_CHANGE_ANNEX_VERSION),
+    recordAnnexTemplate(QmsRecordType.CHANGE_CONTROL, DocumentType.CHANGE_ANNEX_V, record.annexVTemplateVersion, DEFAULT_CHANGE_ANNEX_VERSION),
   ]);
   // TPL2: cada versión se descarga con su plantilla; solo se ofrece si está instalada.
   const versionReady = await versionAnnexReadiness("CHANGE_CONTROL", record.qmsRecord.versions, [
